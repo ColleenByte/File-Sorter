@@ -24,9 +24,8 @@ func DefaultRules(home string) []Rule {
 	return []Rule{
 		{"Pictures", filepath.Join(home, "Pictures"), []string{".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp", ".heic"}},
 		{"Documents", docs, []string{
-			".pdf", ".doc", ".docx", ".txt", ".rtf", ".odt",
-			".pka", ".sql", // Packet Tracer labs and database scripts
-		}},
+			".pdf", ".doc", ".docx", ".txt", ".rtf", ".odt",}},
+		{"Packet Labs", filepath.Join(docs, "Packet Labs"), []string{".pka", ".sql"}},
 		{"Slides", filepath.Join(docs, "Slides"), []string{".pptx", ".ppt", ".odp"}},
 		{"Spreadsheets", filepath.Join(docs, "Spreadsheets"), []string{".xlsx", ".xls", ".csv", ".ods"}},
 		{"Music", filepath.Join(home, "Music"), []string{".mp3", ".wav", ".m4a", ".flac"}},
@@ -37,10 +36,10 @@ func DefaultRules(home string) []Rule {
 
 // Move is one planned file move.
 type Move struct {
-	Name     string // file name, e.g. "cats.png"
+	Name     string // file name
 	From     string // full current path
-	To       string // full destination path (already renamed if the name was taken)
-	Category string // the rule's Name, e.g. "Pictures"
+	To       string // full destination path (renamed if the name was taken)
+	Category string // the rule's Name
 	Renamed  bool   // true if To has " (1)" etc. added because the name was taken
 }
 
@@ -50,9 +49,9 @@ type Plan struct {
 	Unmatched int // files no rule covers; they stay where they are
 }
 
-// ruleFor returns the rule a file name matches, or nil.
+// ruleFor returns the rule a file name matches, or null
 func ruleFor(name string, rules []Rule) *Rule {
-	// "~$" files are temporary lock files Office creates while a document is open.
+	// files are temporary lock files Office creates while a document is open.
 	if strings.HasPrefix(name, "~$") {
 		return nil
 	}
@@ -67,7 +66,7 @@ func ruleFor(name string, rules []Rule) *Rule {
 	return nil
 }
 
-// uniquePath adds " (1)", " (2)", ... to the name if target already exists
+// uniquePath adds " (1)", " (2)", yada to the name if target already exists
 // or is already claimed by another planned move, so nothing gets overwritten.
 func uniquePath(target string, claimed map[string]bool) string {
 	free := func(p string) bool {
@@ -90,8 +89,8 @@ func uniquePath(target string, claimed map[string]bool) string {
 	}
 }
 
-// PlanMoves looks at the files in source and works out where each would go.
-// It does not move anything. Sub-folders are left alone.
+// PlanMoves looks at the files in source and works out where each would go
+// It does not move anything
 func PlanMoves(source string, rules []Rule) (Plan, error) {
 	entries, err := os.ReadDir(source)
 	if err != nil {
@@ -132,9 +131,7 @@ type Result struct {
 	Err  error // nil if the file was moved
 }
 
-// ApplyMoves carries out the given moves, creating folders as needed.
-// It checks each destination again just before moving, so a file that
-// appeared since the plan was made is never overwritten.
+// ApplyMoves carries out the given moves, creating folders as needed
 func ApplyMoves(moves []Move) []Result {
 	results := make([]Result, 0, len(moves))
 	for _, m := range moves {
