@@ -1,4 +1,3 @@
-// Package sorter decides where downloaded files belong and moves them there.
 // It has no user interface: the GUI (main.go) and the command-line tool
 // (cmd/sortcli) both use it.
 package sorter

@@ -1,6 +1,4 @@
 // Sorting App: a window that previews and sorts the files in Downloads
-// (or any folder you choose) into folders based on file type.
-// The sorting itself lives in the sorter package; this file is only the window.
 package main
 
 import (
@@ -102,7 +100,7 @@ func (u *ui) build() fyne.CanvasObject {
 		u.list)
 }
 
-// updateRow fills in one row of the list.
+// updateRow fills in row
 func (u *ui) updateRow(id widget.ListItemID, obj fyne.CanvasObject) {
 	row := obj.(*fyne.Container)
 	name := row.Objects[0].(*widget.Label)
@@ -110,7 +108,7 @@ func (u *ui) updateRow(id widget.ListItemID, obj fyne.CanvasObject) {
 	category := row.Objects[2].(*widget.Label)
 	m := u.plan.Moves[id]
 
-	check.OnChanged = nil // don't fire while we set the state
+	check.OnChanged = nil
 	check.SetChecked(u.selected[id])
 	check.OnChanged = func(on bool) {
 		u.selected[id] = on
@@ -125,7 +123,7 @@ func (u *ui) updateRow(id widget.ListItemID, obj fyne.CanvasObject) {
 	category.SetText("→ " + m.Category)
 }
 
-// refresh looks at the folder again and rebuilds the list. Nothing is moved.
+// refreshes
 func (u *ui) refresh() {
 	u.folderLabel.SetText(u.source)
 	plan, err := sorter.PlanMoves(u.source, u.rules)
